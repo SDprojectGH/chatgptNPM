@@ -2,7 +2,32 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ChatGPT NPM Builder" android:textColor="#0F172A" android:textSize="25sp" android:textStyle="bold"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="ساخت پروژه‌های React و Node.js روی دستگاه با کمک Termux" android:textColor="#475569" android:textSize="15sp"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="#E2E8F0" android:padding="14dp" android:text="راه‌اندازی اولیه Termux:\npkg update &amp;&amp; pkg install nodejs-lts\ntermux-setup-storage\nmkdir -p ~/storage/shared/Download/NpmBuilder\nدر ~/.termux/termux.properties مقدار allow-external-apps=true را قرار دهید و سپس termux-reload-settings را اجرا کنید." android:textColor="#0F172A" android:textSize="13sp"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="راه‌اندازی اولیه Termux — هر دستور را با دکمه کپی بردارید و در Termux اجرا کنید:" android:textColor="#0F172A" android:textSize="14sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۱. نصب Node.js" android:textColor="#334155" android:textStyle="bold"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="pkg update &amp;&amp; pkg install nodejs-lts" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<Button android:id="@+id/copyNode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
+</LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۲. اجازه دسترسی به حافظه" android:textColor="#334155" android:textStyle="bold"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="termux-setup-storage" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<Button android:id="@+id/copyStorage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
+</LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۳. ساخت پوشه کاری" android:textColor="#334155" android:textStyle="bold"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="mkdir -p ~/storage/shared/Download/NpmBuilder" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<Button android:id="@+id/copyFolder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
+</LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۴. داخل فایل ~/.termux/termux.properties این خط را اضافه کنید (این دستور نیست؛ متن تنظیمات است):" android:textColor="#334155"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="allow-external-apps=true" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<Button android:id="@+id/copyAllow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
+</LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۵. پس از ذخیره فایل تنظیمات، این دستور را اجرا کنید:" android:textColor="#334155"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="termux-reload-settings" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<Button android:id="@+id/copyReload" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
+</LinearLayout>
 <Button android:id="@+id/chooseZip" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="۱. انتخاب فایل ZIP پروژه"/>
 <TextView android:id="@+id/zipName" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="هنوز فایلی انتخاب نشده" android:textColor="#475569"/>
 <Button android:id="@+id/chooseOutput" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. انتخاب پوشه ذخیره خروجی"/>
