@@ -1,6 +1,8 @@
 package com.sdprojectgh.chatgptnpm
 import android.app.Activity
 import android.content.Intent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -28,6 +30,11 @@ class MainActivity : Activity() {
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState); setContentView(R.layout.activity_main)
   status=findViewById(R.id.status); log=findViewById(R.id.log); progress=findViewById(R.id.progress)
+  setupCopyButton(R.id.copyNode, "pkg update && pkg install nodejs-lts")
+  setupCopyButton(R.id.copyStorage, "termux-setup-storage")
+  setupCopyButton(R.id.copyFolder, "mkdir -p ~/storage/shared/Download/NpmBuilder")
+  setupCopyButton(R.id.copyAllow, "allow-external-apps=true")
+  setupCopyButton(R.id.copyReload, "termux-reload-settings")
   findViewById<Button>(R.id.chooseZip).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE),zipPicker) }
   findViewById<Button>(R.id.chooseOutput).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),folderPicker) }
   findViewById<Button>(R.id.build).setOnClickListener { startBuild() }
@@ -116,6 +123,13 @@ class MainActivity : Activity() {
     val target=DocumentsContract.createDocument(contentResolver,dir,"application/octet-stream",file.name) ?: throw Exception("ساخت فایل ${file.name} ناموفق بود.")
     contentResolver.openOutputStream(target)?.use { out -> file.inputStream().use { it.copyTo(out) } }
    }
+  }
+ }
+ private fun setupCopyButton(buttonId:Int, value:String) {
+  findViewById<Button>(buttonId).setOnClickListener {
+   val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+   clipboard.setPrimaryClip(ClipData.newPlainText("Termux command",value))
+   toast("کپی شد: $value")
   }
  }
  private fun toast(message:String)=Toast.makeText(this,message,Toast.LENGTH_LONG).show()
