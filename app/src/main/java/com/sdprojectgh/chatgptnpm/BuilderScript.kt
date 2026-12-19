@@ -33,7 +33,7 @@ if (build.includes('esbuild server.ts')) {
 await build({ entryPoints: ['server.ts'], bundle: true, platform: 'node', format: 'cjs', packages: 'external', sourcemap: true, outfile: 'dist/server.cjs' });
 console.log('Server bundle built with esbuild JavaScript API.');
 `);
-  pkg.scripts.build = build.replace(/esbuild server\\.ts[^&|;]*/, 'node .npm-builder-esbuild.mjs');
+  pkg.scripts.build = build.replace(/esbuild server[.]ts[^&|;]*/, 'node .npm-builder-esbuild.mjs');
   fs.writeFileSync(file, JSON.stringify(pkg, null, 2));
 }
 NODE
