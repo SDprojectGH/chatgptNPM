@@ -69,14 +69,19 @@ class MainActivity : Activity() {
     if(root==null) throw Exception("package.json در ریشه ZIP یا یک پوشه سطح اول پیدا نشد.")
     if(root!=project) { val temp=File(shared,"project-temp"); temp.deleteRecursively(); root.copyRecursively(temp,true); project.deleteRecursively(); temp.renameTo(project) }
     File(shared,"status.txt").writeText("WAITING"); File(shared,"build.log").writeText(""); File(shared,"build.sh").writeText(BuilderScript.SCRIPT)
+    val scriptPath="/storage/emulated/0/Download/NpmBuilder/build.sh"
+    val statusPath="/storage/emulated/0/Download/NpmBuilder/status.txt"
+    val command="echo RUNNING > '$statusPath'; exec /data/data/com.termux/files/usr/bin/bash '$scriptPath'"
     val intent=Intent("com.termux.RUN_COMMAND").apply {
      setClassName("com.termux","com.termux.app.RunCommandService")
      putExtra("com.termux.RUN_COMMAND_PATH","/data/data/com.termux/files/usr/bin/bash")
-     putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("/storage/emulated/0/Download/NpmBuilder/build.sh"))
+     putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-lc",command))
      putExtra("com.termux.RUN_COMMAND_WORKDIR","/data/data/com.termux/files/home")
-     putExtra("com.termux.RUN_COMMAND_BACKGROUND",true)
+     putExtra("com.termux.RUN_COMMAND_BACKGROUND",false)
     }
-    startService(intent); runOnUiThread { status.text="فرمان به Termux ارسال شد؛ در حال build..." }; poll(target)
+    runOnUiThread { status.text="در حال بازکردن نشست ساخت در Termux..." }
+    startService(intent)
+    poll(target)
    } catch(e:Exception) { runOnUiThread { progress.visibility=View.GONE; status.text="خطا: ${e.message}" } }
   }.start()
  }
