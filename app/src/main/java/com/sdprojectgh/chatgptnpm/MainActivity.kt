@@ -3,9 +3,11 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.ProgressBar
@@ -30,6 +32,7 @@ class MainActivity : Activity() {
   findViewById<Button>(R.id.chooseOutput).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),folderPicker) }
   findViewById<Button>(R.id.build).setOnClickListener { startBuild() }
  }
+ override fun onResume() { super.onResume(); if(!Environment.isExternalStorageManager()) status.text="برای تبادل فایل با Termux، دسترسی مدیریت همه فایل‌ها را از تنظیمات فعال کنید." }
  @Deprecated("Legacy picker callback")
  override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
   super.onActivityResult(requestCode,resultCode,data)
@@ -44,6 +47,11 @@ class MainActivity : Activity() {
  private fun startBuild() {
   val source=zipUri; val target=outputUri
   if(source==null || target==null) { toast("ابتدا ZIP و پوشه خروجی را انتخاب کنید."); return }
+  if(!Environment.isExternalStorageManager()) {
+   try { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,Uri.parse("package:$packageName"))) }
+   catch(_:Exception) { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+   return
+  }
   if(packageManager.getLaunchIntentForPackage("com.termux")==null) { toast("ابتدا Termux را نصب کنید."); return }
   progress.visibility=View.VISIBLE; status.text="در حال آماده‌سازی پروژه..."
   Thread {
@@ -84,11 +92,17 @@ class MainActivity : Activity() {
  }
  private fun unzipSafely(uri:Uri,dest:File) {
   contentResolver.openInputStream(uri)?.use { input -> ZipInputStream(input).use { zip ->
-   var entry=zip.nextEntry
+   var entry=zip.nextEntry; var total=0L
    while(entry!=null) {
     val out=File(dest,entry.name).canonicalFile
     if(!out.toPath().startsWith(dest.canonicalFile.toPath())) throw SecurityException("مسیر نامعتبر در ZIP")
-    if(entry.isDirectory) out.mkdirs() else { out.parentFile?.mkdirs(); out.outputStream().use { stream -> zip.copyTo(stream) } }
+    if(entry.isDirectory) out.mkdirs() else {
+     out.parentFile?.mkdirs()
+     out.outputStream().use { stream ->
+      val buffer=ByteArray(8192); var count:Int
+      while(zip.read(buffer).also { count=it }!=-1) { total+=count; if(total>1_500_000_000L) throw Exception("حجم استخراج ZIP بیش از حد مجاز است."); stream.write(buffer,0,count) }
+     }
+    }
     zip.closeEntry(); entry=zip.nextEntry
    }
   } } ?: throw Exception("خواندن فایل ZIP ممکن نشد.")
