@@ -50,7 +50,7 @@ await build({
 console.log('Server bundle built with esbuild JavaScript API.');
 `);
   pkg.scripts.build = build.replace(/esbuild server\.ts[^&|;]*/, 'node .npm-builder-esbuild.mjs');
-  fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\\n');
+  fs.writeFileSync(file, JSON.stringify(pkg, null, 2));
 }
 NODE
 
