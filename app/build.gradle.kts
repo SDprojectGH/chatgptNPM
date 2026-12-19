@@ -7,6 +7,15 @@ android {
     namespace = "com.sdprojectgh.chatgptnpm"
     compileSdk = 35
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
     defaultConfig {
         applicationId = "com.sdprojectgh.chatgptnpm"
         minSdk = 26
