@@ -3,7 +3,7 @@ package com.sdprojectgh.chatgptnpm
 object BuilderScript {
     val SCRIPT = """#!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
-BASE="@@DOLLAR@@HOME/storage/shared/Download/NpmBuilder"
+BASE="/storage/emulated/0/Download/NpmBuilder"
 SOURCE="@@DOLLAR@@BASE/project"
 WORK="@@DOLLAR@@HOME/NpmBuilder/project"
 STATUS="@@DOLLAR@@BASE/status.txt"
@@ -11,6 +11,8 @@ LOG="@@DOLLAR@@BASE/build.log"
 
 echo RUNNING > "@@DOLLAR@@STATUS"
 : > "@@DOLLAR@@LOG"
+trap 'echo FAILED > "$STATUS"; echo "Build script stopped at line $LINENO" >> "$LOG"' ERR
+exec >> "$LOG" 2>&1
 if [ ! -f "@@DOLLAR@@SOURCE/package.json" ]; then
   echo "package.json not found in project folder" | tee -a "@@DOLLAR@@LOG"
   echo FAILED > "@@DOLLAR@@STATUS"
