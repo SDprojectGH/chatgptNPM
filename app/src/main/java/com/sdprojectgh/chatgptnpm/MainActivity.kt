@@ -1,6 +1,7 @@
 package com.sdprojectgh.chatgptnpm
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.net.Uri
@@ -61,6 +62,12 @@ class MainActivity : Activity() {
    return
   }
   if(packageManager.getLaunchIntentForPackage("com.termux")==null) { toast("ابتدا Termux را نصب کنید."); return }
+  if(checkSelfPermission("com.termux.permission.RUN_COMMAND")!=PackageManager.PERMISSION_GRANTED) {
+   status.text="مجوز اجرای فرمان در Termux داده نشده است. در صفحه اطلاعات برنامه، مجوزهای اضافی را باز و Run commands in Termux environment را فعال کنید."
+   toast("مجوز Run commands in Termux environment را برای این اپ فعال کنید.")
+   startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))
+   return
+  }
   progress.visibility=View.VISIBLE; status.text="در حال آماده‌سازی پروژه..."
   Thread {
    try {
@@ -96,7 +103,7 @@ class MainActivity : Activity() {
      when(state) {
       "SUCCESS" -> { copyTreeToDocument(File(shared,"project/dist"),target,"dist"); progress.visibility=View.GONE; status.text="ساخت موفق بود؛ پوشه dist کپی شد." }
       "FAILED" -> { progress.visibility=View.GONE; status.text="ساخت ناموفق بود؛ گزارش خطا را بررسی کنید." }
-      "WAITING" -> { if(System.currentTimeMillis()-startedAt>15000L) { progress.visibility=View.GONE; status.text="Termux فرمان را اجرا نکرد. در ~/.termux/termux.properties مقدار allow-external-apps=true را تنظیم کنید و سپس termux-reload-settings را اجرا کنید."; log.text="هیچ پاسخی از اسکریپت دریافت نشد؛ وضعیت هنوز WAITING است. Termux را باز کنید، تنظیم allow-external-apps=true را بررسی کنید و دوباره امتحان کنید." } else handler.postDelayed(this,2000) }
+      "WAITING" -> { if(System.currentTimeMillis()-startedAt>15000L) { progress.visibility=View.GONE; status.text="Termux فرمان را اجرا نکرد. مجوز Run commands in Termux environment برای این اپ و تنظیم allow-external-apps=true در Termux را بررسی کنید."; log.text="وضعیت هنوز WAITING است؛ فرمان به اسکریپت نرسیده. مجوز اضافی اجرای فرمان در Termux را در تنظیمات اندروید بررسی کنید. همچنین اعلان Termux را برای پیام رد شدن فرمان ببینید." } else handler.postDelayed(this,2000) }
       else -> handler.postDelayed(this,2000)
      }
     } catch(e:Exception) { progress.visibility=View.GONE; status.text="خطا در دریافت خروجی: ${e.message}" }
