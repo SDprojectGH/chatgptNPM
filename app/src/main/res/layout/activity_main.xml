@@ -23,6 +23,11 @@
 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="allow-external-apps=true" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
 <Button android:id="@+id/copyAllow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
 </LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="برای بازکردن و ویرایش فایل تنظیمات در Termux:" android:textColor="#334155"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="nano ~/.termux/termux.properties" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<Button android:id="@+id/copyProperties" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
+</LinearLayout>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۵. پس از ذخیره فایل تنظیمات، این دستور را اجرا کنید:" android:textColor="#334155"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="termux-reload-settings" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
