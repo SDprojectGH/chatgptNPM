@@ -34,6 +34,7 @@ class MainActivity : Activity() {
   setupCopyButton(R.id.copyStorage, "termux-setup-storage")
   setupCopyButton(R.id.copyFolder, "mkdir -p ~/storage/shared/Download/NpmBuilder")
   setupCopyButton(R.id.copyAllow, "allow-external-apps=true")
+  setupCopyButton(R.id.copyProperties, "nano ~/.termux/termux.properties")
   setupCopyButton(R.id.copyReload, "termux-reload-settings")
   findViewById<Button>(R.id.chooseZip).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE),zipPicker) }
   findViewById<Button>(R.id.chooseOutput).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),folderPicker) }
