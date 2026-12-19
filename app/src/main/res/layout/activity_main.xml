@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="NPM Builder" android:textColor="#0F172A" android:textSize="28sp" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="ساخت پروژه‌های React و Node.js روی خود دستگاه با کمک Termux" android:textColor="#475569" android:textSize="15sp"/>
+<TextView android:id="@+id/setup" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:background="#E2E8F0" android:padding="14dp" android:text="ابتدا Termux را نصب و راه‌اندازی کنید. در Termux دستورهای زیر را اجرا کنید:\npkg update && pkg install nodejs-lts\ntermux-setup-storage\nmkdir -p ~/storage/shared/Download/NpmBuilder\nدر فایل ~/.termux/termux.properties مقدار allow-external-apps=true را قرار دهید و سپس termux-reload-settings را اجرا کنید." android:textColor="#0F172A" android:textSize="13sp"/>
+<Button android:id="@+id/chooseZip" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="۱. انتخاب فایل ZIP پروژه"/>
+<TextView android:id="@+id/zipName" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="هنوز فایلی انتخاب نشده" android:textColor="#475569"/>
+<Button android:id="@+id/chooseOutput" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. انتخاب پوشه ذخیره خروجی"/>
+<TextView android:id="@+id/outputName" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="هنوز پوشه‌ای انتخاب نشده" android:textColor="#475569"/>
+<Button android:id="@+id/build" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="شروع نصب و build"/>
+<ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:indeterminate="true" android:visibility="gone"/>
+<TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="آماده" android:textColor="#0F172A" android:textSize="14sp"/>
+<TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="#0F172A" android:padding="12dp" android:textColor="#E2E8F0" android:textSize="11sp" android:text="گزارش اجرای فرمان‌ها اینجا نمایش داده می‌شود."/>
+</LinearLayout></ScrollView>
