@@ -108,7 +108,8 @@ class MainActivity : Activity() {
   } } ?: throw Exception("خواندن فایل ZIP ممکن نشد.")
  }
  private fun copyTreeToDocument(source:File,parent:Uri,name:String) {
-  val dir=DocumentsContract.createDocument(contentResolver,parent,DocumentsContract.Document.MIME_TYPE_DIR,name) ?: throw Exception("ساخت پوشه خروجی ناموفق بود.")
+  val parentDocument=if(DocumentsContract.isTreeUri(parent)) DocumentsContract.buildDocumentUriUsingTree(parent,DocumentsContract.getTreeDocumentId(parent)) else parent
+  val dir=DocumentsContract.createDocument(contentResolver,parentDocument,DocumentsContract.Document.MIME_TYPE_DIR,name) ?: throw Exception("ساخت پوشه خروجی ناموفق بود.")
   source.listFiles()?.forEach { file ->
    if(file.isDirectory) copyTreeToDocument(file,dir,file.name)
    else {
