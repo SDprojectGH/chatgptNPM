@@ -11,8 +11,8 @@ LOG="@@DOLLAR@@BASE/build.log"
 
 echo RUNNING > "@@DOLLAR@@STATUS"
 : > "@@DOLLAR@@LOG"
-trap 'echo FAILED > "$STATUS"; echo "Build script stopped at line $LINENO" >> "$LOG"' ERR
-exec >> "$LOG" 2>&1
+trap 'echo FAILED > "@@DOLLAR@@STATUS"; echo "Build script stopped at line @@DOLLAR@@LINENO" >> "@@DOLLAR@@LOG"' ERR
+exec >> "@@DOLLAR@@LOG" 2>&1
 if [ ! -f "@@DOLLAR@@SOURCE/package.json" ]; then
   echo "package.json not found in project folder" | tee -a "@@DOLLAR@@LOG"
   echo FAILED > "@@DOLLAR@@STATUS"
