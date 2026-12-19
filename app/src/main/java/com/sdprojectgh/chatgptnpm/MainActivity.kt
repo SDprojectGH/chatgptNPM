@@ -80,7 +80,7 @@ class MainActivity : Activity() {
    } catch(e:Exception) { runOnUiThread { progress.visibility=View.GONE; status.text="خطا: ${e.message}" } }
   }.start()
  }
- private fun poll(target:Uri) {
+ private fun poll(target:Uri,startedAt:Long=System.currentTimeMillis()) {
   val shared=File("/storage/emulated/0/Download/NpmBuilder")
   val task=object:Runnable {
    override fun run() {
@@ -90,6 +90,7 @@ class MainActivity : Activity() {
      when(state) {
       "SUCCESS" -> { copyTreeToDocument(File(shared,"project/dist"),target,"dist"); progress.visibility=View.GONE; status.text="ساخت موفق بود؛ پوشه dist کپی شد." }
       "FAILED" -> { progress.visibility=View.GONE; status.text="ساخت ناموفق بود؛ گزارش خطا را بررسی کنید." }
+      "WAITING" -> { if(System.currentTimeMillis()-startedAt>15000L) { progress.visibility=View.GONE; status.text="Termux فرمان را اجرا نکرد. در ~/.termux/termux.properties مقدار allow-external-apps=true را تنظیم کنید و سپس termux-reload-settings را اجرا کنید."; log.text="هیچ پاسخی از اسکریپت دریافت نشد؛ وضعیت هنوز WAITING است. Termux را باز کنید، تنظیم allow-external-apps=true را بررسی کنید و دوباره امتحان کنید." } else handler.postDelayed(this,2000) }
       else -> handler.postDelayed(this,2000)
      }
     } catch(e:Exception) { progress.visibility=View.GONE; status.text="خطا در دریافت خروجی: ${e.message}" }
