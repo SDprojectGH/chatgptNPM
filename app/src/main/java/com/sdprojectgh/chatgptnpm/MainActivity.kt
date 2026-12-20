@@ -1,5 +1,6 @@
 package com.sdprojectgh.chatgptnpm
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.ClipData
@@ -13,7 +14,9 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
@@ -31,12 +34,15 @@ class MainActivity : Activity() {
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState); setContentView(R.layout.activity_main)
   status=findViewById(R.id.status); log=findViewById(R.id.log); progress=findViewById(R.id.progress)
-  setupCopyButton(R.id.copyNode, "pkg update && pkg install nodejs-lts")
+  log.setTextIsSelectable(true)
+  setupCopyButton(R.id.copyNode, "pkg update && pkg upgrade -y && pkg install nodejs-lts openssl -y")
   setupCopyButton(R.id.copyStorage, "termux-setup-storage")
   setupCopyButton(R.id.copyFolder, "mkdir -p ~/storage/shared/Download/NpmBuilder")
   setupCopyButton(R.id.copyAllow, "allow-external-apps=true")
   setupCopyButton(R.id.copyProperties, "nano ~/.termux/termux.properties")
   setupCopyButton(R.id.copyReload, "termux-reload-settings")
+  findViewById<Button>(R.id.copyLog).setOnClickListener { copyText(log.text.toString(),"Build log") }
+  findViewById<Button>(R.id.help).setOnClickListener { showHelp() }
   findViewById<Button>(R.id.chooseZip).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE),zipPicker) }
   findViewById<Button>(R.id.chooseOutput).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),folderPicker) }
   findViewById<Button>(R.id.build).setOnClickListener { startBuild() }
@@ -63,19 +69,24 @@ class MainActivity : Activity() {
   }
   if(packageManager.getLaunchIntentForPackage("com.termux")==null) { toast("ابتدا Termux را نصب کنید."); return }
   if(checkSelfPermission("com.termux.permission.RUN_COMMAND")!=PackageManager.PERMISSION_GRANTED) {
-   status.text="مجوز اجرای فرمان در Termux داده نشده است. در صفحه اطلاعات برنامه، مجوزهای اضافی را باز و Run commands in Termux environment را فعال کنید."
-   toast("مجوز Run commands in Termux environment را برای این اپ فعال کنید.")
-   startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))
+   status.text="مجوز اجرای فرمان در Termux داده نشده است. مجوز را با راهنمای داخل برنامه فعال کنید."
+   toast("مجوز RUN_COMMAND لازم است؛ راهنمای برنامه را ببینید.")
    return
   }
   progress.visibility=View.VISIBLE; status.text="در حال آماده‌سازی پروژه..."
   Thread {
    try {
     val shared=File("/storage/emulated/0/Download/NpmBuilder"); val project=File(shared,"project")
-    shared.mkdirs(); project.deleteRecursively(); project.mkdirs(); unzipSafely(source,project)
+    shared.mkdirs()
+    if(project.exists()) { project.setWritable(true,true); project.deleteRecursively() }
+    project.mkdirs(); unzipSafely(source,project)
     val root=if(File(project,"package.json").exists()) project else project.listFiles()?.firstOrNull { it.isDirectory && File(it,"package.json").exists() }
     if(root==null) throw Exception("package.json در ریشه ZIP یا یک پوشه سطح اول پیدا نشد.")
-    if(root!=project) { val temp=File(shared,"project-temp"); temp.deleteRecursively(); root.copyRecursively(temp,true); project.deleteRecursively(); temp.renameTo(project) }
+    if(root!=project) {
+     val temp=File(shared,"project-temp"); temp.deleteRecursively(); root.copyRecursively(temp,true)
+     project.deleteRecursively()
+     if(!temp.renameTo(project)) throw Exception("انتقال پوشه پروژه ناموفق بود.")
+    }
     File(shared,"status.txt").writeText("WAITING"); File(shared,"build.log").writeText(""); File(shared,"build.sh").writeText(BuilderScript.SCRIPT)
     val scriptPath="/storage/emulated/0/Download/NpmBuilder/build.sh"
     val statusPath="/storage/emulated/0/Download/NpmBuilder/status.txt"
@@ -87,7 +98,7 @@ class MainActivity : Activity() {
      putExtra("com.termux.RUN_COMMAND_WORKDIR","/data/data/com.termux/files/home")
      putExtra("com.termux.RUN_COMMAND_BACKGROUND",false)
     }
-    runOnUiThread { status.text="در حال بازکردن نشست ساخت در Termux..." }
+    runOnUiThread { status.text="در حال اجرای Build در Termux..." }
     startService(intent)
     poll(target)
    } catch(e:Exception) { runOnUiThread { progress.visibility=View.GONE; status.text="خطا: ${e.message}" } }
@@ -99,11 +110,11 @@ class MainActivity : Activity() {
    override fun run() {
     try {
      val state=File(shared,"status.txt").takeIf { it.exists() }?.readText()?.trim() ?: "WAITING"
-     File(shared,"build.log").takeIf { it.exists() }?.let { log.text=it.readText().takeLast(14000) }
+     File(shared,"build.log").takeIf { it.exists() }?.let { log.text=it.readText().takeLast(50000) }
      when(state) {
       "SUCCESS" -> { copyTreeToDocument(File(shared,"project/dist"),target,"dist"); progress.visibility=View.GONE; status.text="ساخت موفق بود؛ پوشه dist کپی شد." }
-      "FAILED" -> { progress.visibility=View.GONE; status.text="ساخت ناموفق بود؛ گزارش خطا را بررسی کنید." }
-      "WAITING" -> { if(System.currentTimeMillis()-startedAt>15000L) { progress.visibility=View.GONE; status.text="Termux فرمان را اجرا نکرد. مجوز Run commands in Termux environment برای این اپ و تنظیم allow-external-apps=true در Termux را بررسی کنید."; log.text="وضعیت هنوز WAITING است؛ فرمان به اسکریپت نرسیده. مجوز اضافی اجرای فرمان در Termux را در تنظیمات اندروید بررسی کنید. همچنین اعلان Termux را برای پیام رد شدن فرمان ببینید." } else handler.postDelayed(this,2000) }
+      "FAILED" -> { progress.visibility=View.GONE; status.text="ساخت ناموفق بود؛ لاگ را انتخاب و کپی کنید." }
+      "WAITING" -> { if(System.currentTimeMillis()-startedAt>15000L) { progress.visibility=View.GONE; status.text="Termux فرمان را اجرا نکرد. مجوز RUN_COMMAND و allow-external-apps=true را بررسی کنید."; log.text="وضعیت WAITING است؛ فرمان به اسکریپت نرسیده. راهنمای داخل برنامه را ببینید." } else handler.postDelayed(this,2000) }
       else -> handler.postDelayed(this,2000)
      }
     } catch(e:Exception) { progress.visibility=View.GONE; status.text="خطا در دریافت خروجی: ${e.message}" }
@@ -140,11 +151,56 @@ class MainActivity : Activity() {
   }
  }
  private fun setupCopyButton(buttonId:Int, value:String) {
-  findViewById<Button>(buttonId).setOnClickListener {
-   val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-   clipboard.setPrimaryClip(ClipData.newPlainText("Termux command",value))
-   toast("کپی شد: $value")
+  findViewById<Button>(buttonId).setOnClickListener { copyText(value,"Termux command") }
+ }
+ private fun copyText(value:String,label:String) {
+  val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+  clipboard.setPrimaryClip(ClipData.newPlainText(label,value))
+  toast("متن کپی شد.")
+ }
+ private fun showHelp() {
+  val body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,12,24,12) }
+  val scroll=ScrollView(this)
+  fun heading(value:String) { body.addView(TextView(this).apply { text=value; textSize=17f; setPadding(0,18,0,6) }) }
+  fun paragraph(value:String) { body.addView(TextView(this).apply { text=value; textSize=14f; setPadding(0,4,0,8) }) }
+  fun command(title:String,value:String) {
+   heading(title)
+   val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL }
+   row.addView(TextView(this).apply { text=value; textSize=12f; isTextSelectable=true; setPadding(10,10,10,10); setBackgroundColor(0xFFE2E8F0.toInt()); layoutParams=LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f) })
+   row.addView(Button(this).apply { text="کپی"; setOnClickListener { copyText(value,title) } })
+   body.addView(row)
   }
+  heading("راهنمای راه‌اندازی NPM Builder")
+  paragraph("Termux باید نسخه‌ای باشد که RUN_COMMAND را پشتیبانی کند. دستورات بخش Termux را داخل خود Termux اجرا کنید؛ دستورات ADB را در PowerShell ویندوز اجرا کنید.")
+  heading("۱. آماده‌سازی Termux")
+  command("به‌روزرسانی و نصب Node/OpenSSL","pkg update && pkg upgrade -y && pkg install nodejs-lts openssl -y")
+  command("بررسی نسخه‌ها","node -v && npm -v")
+  command("دسترسی حافظه","termux-setup-storage")
+  command("ساخت پوشه کاری","mkdir -p ~/storage/shared/Download/NpmBuilder")
+  command("بازکردن تنظیمات Termux","mkdir -p ~/.termux && nano ~/.termux/termux.properties")
+  paragraph("داخل فایل بازشده این خط را اضافه کنید، ذخیره کنید و از nano خارج شوید:")
+  command("تنظیم اجازه فرمان خارجی","allow-external-apps=true")
+  command("بارگذاری مجدد تنظیمات","termux-reload-settings")
+  heading("۲. مجوز اندروید")
+  paragraph("مجوز RUN_COMMAND باید برای NpmBuilder فعال باشد. اگر صفحه مجوزها این مورد را نشان نمی‌دهد، از دستور ADB زیر در PowerShell استفاده کنید. دستگاه باید به‌درستی با adb devices شناسایی شده باشد.")
+  command("اعطای مجوز به کاربر اصلی اندروید","adb shell pm grant --user 0 com.sdprojectgh.chatgptnpm com.termux.permission.RUN_COMMAND")
+  command("بررسی مجوز","adb shell dumpsys package com.sdprojectgh.chatgptnpm | findstr /i RUN_COMMAND")
+  paragraph("خروجی مورد انتظار شامل granted=true است. User 0 کاربر اصلی است؛ User 150 در دستگاه شما Secure Folder سامسونگ است.")
+  heading("۳. اتصال ADB از ویندوز (اختیاری)")
+  command("دیدن دستگاه‌ها","adb devices")
+  command("جفت‌سازی Wireless debugging","adb pair IP:PAIRING_PORT")
+  command("اتصال پس از جفت‌سازی","adb connect IP:PORT")
+  command("قطع اتصال‌ها","adb disconnect")
+  command("راه‌اندازی مجدد ADB","adb kill-server && adb start-server")
+  heading("۴. دسترسی فایل و اجرای برنامه")
+  paragraph("در تنظیمات اندروید برای NpmBuilder دسترسی مدیریت همه فایل‌ها را فعال کنید. برای Termux نیز اگر سیستم درخواست نمایش روی برنامه‌های دیگر کرد، گزینه Appear on top را فقط در صورت نیاز و با تأیید خودتان فعال کنید. سپس در NpmBuilder فایل ZIP را انتخاب کنید، پوشه خروجی را تعیین کنید و Build را بزنید.")
+  heading("۵. خطاهای رایج")
+  paragraph("اگر node خطای libcrypto.so.4 داد، Termux را به‌روزرسانی کنید و Node/OpenSSL را دوباره نصب کنید. اگر Vite پیدا نشد، لاگ نصب را بررسی کنید؛ اپ جدید نصب وابستگی‌ها را در پوشه خصوصی Termux انجام می‌دهد و مسیر node_modules/.bin را به PATH اضافه می‌کند. پروژه‌هایی که وابستگی native مخصوص Linux/PC دارند ممکن است روی Android قابل ساخت نباشند.")
+  command("نصب مجدد Node و OpenSSL","pkg reinstall openssl nodejs-lts -y")
+  command("نمایش لاگ Build","cat ~/storage/shared/Download/NpmBuilder/build.log")
+  command("مشاهده وضعیت","cat ~/storage/shared/Download/NpmBuilder/status.txt")
+  scroll.addView(body)
+  AlertDialog.Builder(this).setTitle("راهنما و دستورات").setView(scroll).setPositiveButton("بستن",null).show()
  }
  private fun toast(message:String)=Toast.makeText(this,message,Toast.LENGTH_LONG).show()
 }
