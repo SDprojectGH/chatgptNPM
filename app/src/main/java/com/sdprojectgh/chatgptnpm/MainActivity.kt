@@ -35,12 +35,6 @@ class MainActivity : Activity() {
   super.onCreate(savedInstanceState); setContentView(R.layout.activity_main)
   status=findViewById(R.id.status); log=findViewById(R.id.log); progress=findViewById(R.id.progress)
   log.setTextIsSelectable(true)
-  setupCopyButton(R.id.copyNode, "pkg update && pkg upgrade -y && pkg install nodejs-lts openssl -y")
-  setupCopyButton(R.id.copyStorage, "termux-setup-storage")
-  setupCopyButton(R.id.copyFolder, "mkdir -p ~/storage/shared/Download/NpmBuilder")
-  setupCopyButton(R.id.copyAllow, "allow-external-apps=true")
-  setupCopyButton(R.id.copyProperties, "nano ~/.termux/termux.properties")
-  setupCopyButton(R.id.copyReload, "termux-reload-settings")
   findViewById<Button>(R.id.copyLog).setOnClickListener { copyText(log.text.toString(),"Build log") }
   findViewById<Button>(R.id.help).setOnClickListener { showHelp() }
   findViewById<Button>(R.id.chooseZip).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE),zipPicker) }
