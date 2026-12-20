@@ -1,49 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ChatGPT NPM Builder" android:textColor="#0F172A" android:textSize="25sp" android:textStyle="bold"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="ساخت پروژه‌های React و Node.js روی دستگاه با کمک Termux" android:textColor="#475569" android:textSize="15sp"/>
-<Button android:id="@+id/help" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="راهنما و دستورات راه‌اندازی"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="راه‌اندازی اولیه Termux — هر دستور را با دکمه کپی بردارید و در Termux اجرا کنید:" android:textColor="#0F172A" android:textSize="14sp" android:textStyle="bold"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۱. نصب Node.js و OpenSSL" android:textColor="#334155" android:textStyle="bold"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="pkg update &amp;&amp; pkg upgrade -y &amp;&amp; pkg install nodejs-lts openssl -y" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
-<Button android:id="@+id/copyNode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
-</LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۲. اجازه دسترسی به حافظه" android:textColor="#334155" android:textStyle="bold"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="termux-setup-storage" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
-<Button android:id="@+id/copyStorage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
-</LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۳. ساخت پوشه کاری" android:textColor="#334155" android:textStyle="bold"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="mkdir -p ~/storage/shared/Download/NpmBuilder" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
-<Button android:id="@+id/copyFolder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
-</LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۴. داخل فایل ~/.termux/termux.properties این خط را اضافه کنید:" android:textColor="#334155"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="allow-external-apps=true" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
-<Button android:id="@+id/copyAllow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
-</LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="برای بازکردن فایل تنظیمات:" android:textColor="#334155"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="nano ~/.termux/termux.properties" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
-<Button android:id="@+id/copyProperties" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
-</LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۵. بارگذاری تنظیمات" android:textColor="#334155"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="termux-reload-settings" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
-<Button android:id="@+id/copyReload" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
-</LinearLayout>
-<Button android:id="@+id/chooseZip" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="۱. انتخاب فایل ZIP پروژه"/>
-<TextView android:id="@+id/zipName" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="هنوز فایلی انتخاب نشده" android:textColor="#475569"/>
-<Button android:id="@+id/chooseOutput" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. انتخاب پوشه ذخیره خروجی"/>
-<TextView android:id="@+id/outputName" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="هنوز پوشه‌ای انتخاب نشده" android:textColor="#475569"/>
-<Button android:id="@+id/build" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="شروع npm install و build"/>
-<ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:indeterminate="true" android:visibility="gone"/>
-<TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="آماده" android:textColor="#0F172A" android:textSize="14sp"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="گزارش اجرا — برای انتخاب بخشی از متن، روی لاگ لمس طولانی کن:" android:textColor="#0F172A" android:textStyle="bold"/>
-<Button android:id="@+id/copyLog" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="کپی همه لاگ"/>
-</LinearLayout>
-<TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="120dp" android:layout_marginTop="8dp" android:background="#0F172A" android:padding="12dp" android:textColor="#E2E8F0" android:textSize="11sp" android:textIsSelectable="true" android:text="گزارش اجرای فرمان‌ها اینجا نمایش داده می‌شود."/>
-</LinearLayout></ScrollView>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:fillViewport="true" android:background="#F3F6FC">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="vertical" android:padding="18dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:orientation="vertical" android:padding="22dp" android:background="@drawable/bg_hero">
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="NPM BUILDER" android:textColor="#BFDBFE" android:textSize="11sp"
+    android:textStyle="bold" android:letterSpacing="0.12"/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="8dp" android:text="ساخت پروژه،\nساده و سریع"
+    android:textColor="#FFFFFF" android:textSize="27sp" android:textStyle="bold"/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="8dp" android:text="پروژه React و Node.js را انتخاب کن و خروجی dist را تحویل بگیر."
+    android:textColor="#DBEAFE" android:textSize="14sp" />
+   <Button android:id="@+id/help" style="@style/SecondaryAction"
+    android:layout_width="wrap_content" android:layout_height="46dp"
+    android:layout_marginTop="18dp" android:text="راهنما و دستورات  ›"/>
+  </LinearLayout>
+
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="24dp" android:text="شروع یک Build جدید"
+   android:textColor="#172554" android:textSize="19sp" android:textStyle="bold"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="4dp" android:text="دو مورد زیر را مشخص کن تا آماده اجرا شویم."
+   android:textColor="#64748B" android:textSize="13sp"/>
+
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="14dp" android:orientation="vertical"
+   android:padding="16dp" android:background="@drawable/bg_card">
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="۱  فایل پروژه" android:textColor="#1E293B" android:textSize="15sp" android:textStyle="bold"/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="4dp" android:text="فایل فشرده ZIP شامل سورس React / Node.js"
+    android:textColor="#64748B" android:textSize="12sp"/>
+   <TextView android:id="@+id/zipName" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="10dp"
+    android:padding="12dp" android:background="@drawable/bg_field"
+    android:text="هنوز فایلی انتخاب نشده" android:textColor="#64748B" android:textSize="13sp"
+    android:maxLines="2" android:ellipsize="middle"/>
+   <Button android:id="@+id/chooseZip" style="@style/SecondaryAction"
+    android:layout_width="match_parent" android:layout_height="48dp"
+    android:layout_marginTop="10dp" android:text="انتخاب فایل ZIP"/>
+  </LinearLayout>
+
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="12dp" android:orientation="vertical"
+   android:padding="16dp" android:background="@drawable/bg_card">
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="۲  محل ذخیره خروجی" android:textColor="#1E293B" android:textSize="15sp" android:textStyle="bold"/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="4dp" android:text="پوشه‌ای که فایل‌های نهایی dist در آن کپی می‌شوند."
+    android:textColor="#64748B" android:textSize="12sp"/>
+   <TextView android:id="@+id/outputName" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="10dp"
+    android:padding="12dp" android:background="@drawable/bg_field"
+    android:text="هنوز پوشه‌ای انتخاب نشده" android:textColor="#64748B" android:textSize="13sp"/>
+   <Button android:id="@+id/chooseOutput" style="@style/SecondaryAction"
+    android:layout_width="match_parent" android:layout_height="48dp"
+    android:layout_marginTop="10dp" android:text="انتخاب پوشه خروجی"/>
+  </LinearLayout>
+
+  <Button android:id="@+id/build" style="@style/PrimaryAction"
+   android:layout_width="match_parent" android:layout_height="56dp"
+   android:layout_marginTop="18dp" android:text="▶   شروع نصب و ساخت پروژه"
+   android:textSize="15sp"/>
+  <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+   android:layout_width="match_parent" android:layout_height="5dp"
+   android:layout_marginTop="14dp" android:indeterminate="true" android:visibility="gone"/>
+
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="18dp" android:orientation="vertical"
+   android:padding="16dp" android:background="@drawable/bg_card">
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:text="وضعیت اجرا" android:textColor="#1E293B" android:textSize="16sp" android:textStyle="bold"/>
+   <TextView android:id="@+id/status" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="8dp"
+    android:padding="12dp" android:background="@drawable/bg_field"
+    android:text="آماده شروع" android:textColor="#334155" android:textSize="13sp"/>
+  </LinearLayout>
+
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="18dp" android:gravity="center_vertical" android:orientation="horizontal">
+   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+    android:layout_weight="1" android:orientation="vertical">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+     android:text="گزارش اجرای دستورات" android:textColor="#172554" android:textSize="16sp" android:textStyle="bold"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+     android:layout_marginTop="3dp" android:text="برای انتخاب بخشی از متن، لمس طولانی کن."
+     android:textColor="#64748B" android:textSize="11sp"/>
+   </LinearLayout>
+   <Button android:id="@+id/copyLog" style="@style/SecondaryAction"
+    android:layout_width="wrap_content" android:layout_height="42dp"
+    android:text="کپی لاگ"/>
+  </LinearLayout>
+  <TextView android:id="@+id/log" android:layout_width="match_parent"
+   android:layout_height="wrap_content" android:minHeight="150dp"
+   android:layout_marginTop="10dp" android:background="@drawable/bg_log"
+   android:padding="14dp" android:textColor="#DCE7F7" android:textSize="11sp"
+   android:fontFamily="monospace" android:textIsSelectable="true"
+   android:text="گزارش اجرای فرمان‌ها اینجا نمایش داده می‌شود."/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="18dp" android:layout_marginBottom="10dp"
+   android:gravity="center" android:text="NPM BUILDER  •  ANDROID"
+   android:textColor="#94A3B8" android:textSize="10sp"/>
+ </LinearLayout>
+</ScrollView>
