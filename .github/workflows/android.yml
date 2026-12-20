@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
+      - name: Build release APK
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -26,12 +26,14 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publish APK to GitHub Release
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Publish final APK release v1.0.0'
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Publish NPM Builder v1.0.5'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: NPM Builder v1.0.0
+          tag_name: v1.0.5
+          name: NPM Builder v1.0.5
           body: |
-            نسخه نهایی با رابط کاربری مدرن‌تر.
-            شامل انتخاب ZIP، تعیین پوشه خروجی، اجرای Build و مشاهده/کپی لاگ.
+            NPM Builder v1.0.5
+            - Added a custom Android launcher icon.
+            - Updated app version to 1.0.5.
+            - Includes bilingual Persian and English documentation.
           files: app/build/outputs/apk/debug/app-debug.apk
