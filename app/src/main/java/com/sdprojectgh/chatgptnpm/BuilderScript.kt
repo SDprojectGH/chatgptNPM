@@ -9,15 +9,15 @@ WORK="@@DOLLAR@@HOME/NpmBuilder/project"
 STATUS="@@DOLLAR@@BASE/status.txt"
 LOG="@@DOLLAR@@BASE/build.log"
 
-mkdir -p "$(dirname "@@DOLLAR@@WORK")"
+mkdir -p "@@DOLLAR@@(dirname "@@DOLLAR@@WORK")"
 echo RUNNING > "@@DOLLAR@@STATUS"
 : > "@@DOLLAR@@LOG"
-trap 'code=$?; echo FAILED > "@@DOLLAR@@STATUS"; echo "Build script failed (exit @@DOLLAR@@code) at line @@DOLLAR@@LINENO" >> "@@DOLLAR@@LOG"; exit "$code"' ERR
+trap 'code=@@DOLLAR@@?; echo FAILED > "@@DOLLAR@@STATUS"; echo "Build script failed (exit @@DOLLAR@@code) at line @@DOLLAR@@LINENO" >> "@@DOLLAR@@LOG"; exit "@@DOLLAR@@code"' ERR
 exec >> "@@DOLLAR@@LOG" 2>&1
 
 echo "=== NPM Builder ==="
-echo "Node: $(node --version)"
-echo "npm: $(npm --version)"
+echo "Node: @@DOLLAR@@(node --version)"
+echo "npm: @@DOLLAR@@(npm --version)"
 if [ ! -f "@@DOLLAR@@SOURCE/package.json" ]; then
   echo "ERROR: package.json not found: @@DOLLAR@@SOURCE"
   echo FAILED > "@@DOLLAR@@STATUS"
@@ -61,7 +61,7 @@ if [ -x node_modules/.bin/vite ]; then
 elif node -e "require.resolve('vite/bin/vite.js')" >/dev/null 2>&1; then
   echo "Vite package found; restoring executable shim."
   mkdir -p node_modules/.bin
-  printf '#!/data/data/com.termux/files/usr/bin/sh\nexec node ../vite/bin/vite.js "$@"\n' > node_modules/.bin/vite
+  printf '#!/data/data/com.termux/files/usr/bin/sh\nexec node ../vite/bin/vite.js "@@DOLLAR@@@"\n' > node_modules/.bin/vite
   chmod +x node_modules/.bin/vite
 else
   echo "ERROR: Vite is not installed after npm install. Check package.json and npm install output."
@@ -74,7 +74,7 @@ fi
 echo "Running npm run build..."
 PATH="@@DOLLAR@@WORK/node_modules/.bin:@@DOLLAR@@PATH" npm run build
 
-if [ ! -d dist ] || [ -z "$(find dist -type f -print -quit)" ]; then
+if [ ! -d dist ] || [ -z "@@DOLLAR@@(find dist -type f -print -quit)" ]; then
   echo "ERROR: Build finished but dist/ is missing or empty."
   echo FAILED > "@@DOLLAR@@STATUS"
   exit 1
