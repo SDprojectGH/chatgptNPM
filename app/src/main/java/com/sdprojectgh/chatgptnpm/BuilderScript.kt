@@ -47,7 +47,7 @@ if (build.includes('esbuild server.ts')) {
 await build({ entryPoints: ['server.ts'], bundle: true, platform: 'node', format: 'cjs', packages: 'external', sourcemap: true, outfile: 'dist/server.cjs' });
 console.log('Server bundle built with esbuild JavaScript API.');
 `);
-  pkg.scripts.build = build.replace(/(^|&&\\s*)vite\\s+build/, '$1node ./node_modules/vite/bin/vite.js build').replace(/esbuild server[.]ts[^&|;]*/, 'node .npm-builder-esbuild.mjs');
+  pkg.scripts.build = build.replace('vite build', 'node ./node_modules/vite/bin/vite.js build').replace(/esbuild server[.]ts[^&|;]*/, 'node .npm-builder-esbuild.mjs');
   fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));
 }
 NODE
