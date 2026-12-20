@@ -166,7 +166,14 @@ class MainActivity : Activity() {
   fun command(title:String,value:String) {
    heading(title)
    val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL }
-   row.addView(TextView(this).apply { text=value; textSize=12f; isTextSelectable=true; setPadding(10,10,10,10); setBackgroundColor(0xFFE2E8F0.toInt()); setLayoutParams(LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f)) })
+   val commandText=TextView(this)
+   commandText.text=value
+   commandText.textSize=12f
+   commandText.setTextIsSelectable(true)
+   commandText.setPadding(10,10,10,10)
+   commandText.setBackgroundColor(0xFFE2E8F0.toInt())
+   commandText.layoutParams=LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f)
+   row.addView(commandText)
    row.addView(Button(this).apply { text="کپی"; setOnClickListener { copyText(value,title) } })
    body.addView(row)
   }
