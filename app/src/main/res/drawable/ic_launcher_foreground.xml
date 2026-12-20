@@ -3,7 +3,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Keep all foreground artwork inside the adaptive-icon safe zone. -->
+    <!-- v1.0.6: centered artwork stays inside the adaptive-icon safe zone. -->
     <path
         android:fillColor="#22C55E"
         android:pathData="M54,20 L84,37 L84,71 L54,88 L24,71 L24,37 Z" />
