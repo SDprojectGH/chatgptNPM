@@ -2,10 +2,11 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ChatGPT NPM Builder" android:textColor="#0F172A" android:textSize="25sp" android:textStyle="bold"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="ساخت پروژه‌های React و Node.js روی دستگاه با کمک Termux" android:textColor="#475569" android:textSize="15sp"/>
+<Button android:id="@+id/help" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="راهنما و دستورات راه‌اندازی"/>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="راه‌اندازی اولیه Termux — هر دستور را با دکمه کپی بردارید و در Termux اجرا کنید:" android:textColor="#0F172A" android:textSize="14sp" android:textStyle="bold"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۱. نصب Node.js" android:textColor="#334155" android:textStyle="bold"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۱. نصب Node.js و OpenSSL" android:textColor="#334155" android:textStyle="bold"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
-<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="pkg update &amp;&amp; pkg install nodejs-lts" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="pkg update &amp;&amp; pkg upgrade -y &amp;&amp; pkg install nodejs-lts openssl -y" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
 <Button android:id="@+id/copyNode" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
 </LinearLayout>
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۲. اجازه دسترسی به حافظه" android:textColor="#334155" android:textStyle="bold"/>
@@ -18,17 +19,17 @@
 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="mkdir -p ~/storage/shared/Download/NpmBuilder" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
 <Button android:id="@+id/copyFolder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
 </LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۴. داخل فایل ~/.termux/termux.properties این خط را اضافه کنید (این دستور نیست؛ متن تنظیمات است):" android:textColor="#334155"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۴. داخل فایل ~/.termux/termux.properties این خط را اضافه کنید:" android:textColor="#334155"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="allow-external-apps=true" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
 <Button android:id="@+id/copyAllow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
 </LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="برای بازکردن و ویرایش فایل تنظیمات در Termux:" android:textColor="#334155"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="برای بازکردن فایل تنظیمات:" android:textColor="#334155"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="nano ~/.termux/termux.properties" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
 <Button android:id="@+id/copyProperties" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
 </LinearLayout>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۵. پس از ذخیره فایل تنظیمات، این دستور را اجرا کنید:" android:textColor="#334155"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="۵. بارگذاری تنظیمات" android:textColor="#334155"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#E2E8F0" android:padding="8dp">
 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="termux-reload-settings" android:textColor="#0F172A" android:textIsSelectable="true" android:textSize="13sp"/>
 <Button android:id="@+id/copyReload" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="64dp" android:text="کپی"/>
@@ -40,5 +41,9 @@
 <Button android:id="@+id/build" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="شروع npm install و build"/>
 <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:indeterminate="true" android:visibility="gone"/>
 <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="آماده" android:textColor="#0F172A" android:textSize="14sp"/>
-<TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="#0F172A" android:padding="12dp" android:textColor="#E2E8F0" android:textSize="11sp" android:text="گزارش اجرای فرمان‌ها اینجا نمایش داده می‌شود."/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="گزارش اجرا — برای انتخاب بخشی از متن، روی لاگ لمس طولانی کن:" android:textColor="#0F172A" android:textStyle="bold"/>
+<Button android:id="@+id/copyLog" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="کپی همه لاگ"/>
+</LinearLayout>
+<TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="120dp" android:layout_marginTop="8dp" android:background="#0F172A" android:padding="12dp" android:textColor="#E2E8F0" android:textSize="11sp" android:textIsSelectable="true" android:text="گزارش اجرای فرمان‌ها اینجا نمایش داده می‌شود."/>
 </LinearLayout></ScrollView>
