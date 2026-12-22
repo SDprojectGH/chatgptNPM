@@ -38,6 +38,11 @@ android {
     }
 }
 dependencies {
+    constraints {
+        implementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.21") {
+            version { strictly("2.2.21") }
+        }
+    }
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("com.flyfishxu:kadb:2.1.2")
 }
