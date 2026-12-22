@@ -10,7 +10,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     defaultConfig {
         applicationId = "com.sdprojectgh.chatgptnpm"
         minSdk = 26
@@ -37,6 +36,13 @@ android {
         }
     }
 }
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("com.flyfishxu:kadb:2.1.2")
