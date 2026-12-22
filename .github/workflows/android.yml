@@ -47,3 +47,4 @@ jobs:
           name: chatgpt-npm-builder-apk
           path: dist/NPM-Builder.apk
           if-no-files-found: error
+# Trigger a fresh build to verify repository signing secrets.
