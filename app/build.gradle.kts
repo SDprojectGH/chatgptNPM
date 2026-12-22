@@ -46,4 +46,5 @@ kotlin {
 dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("com.flyfishxu:kadb:2.1.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
 }
