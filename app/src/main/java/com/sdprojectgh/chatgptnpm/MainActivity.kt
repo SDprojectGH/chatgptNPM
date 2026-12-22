@@ -62,6 +62,24 @@ class MainActivity : Activity() {
   findViewById<Button>(R.id.adbInstall).setOnClickListener { startAdbInstall() }
   savedDevices=findViewById(R.id.savedAdbDevices)
   renderSavedDevices()
+  reconnectSavedDevices()
+ }
+ private fun reconnectSavedDevices() {
+  savedDeviceRows().forEach { row ->
+   val p=row.split("|")
+   if(p.size<3) return@forEach
+   val name=p[0]; val host=p[1]; val port=p[2]; val key=deviceKey(host,port)
+   Thread {
+    try {
+     val client=Kadb.create(host,port.toInt(),connectTimeout=7000,socketTimeout=10000)
+     val response=client.shell("echo NPM_ADB_CONNECTED")
+     if(response.exitCode==0) {
+      synchronized(adbClients) { adbClients[key]?.close(); adbClients[key]=client }
+      runOnUiThread { renderSavedDevices(); findViewById<TextView>(R.id.adbStatus).text="اتصال خودکار به $name برقرار شد." }
+     } else client.close()
+    } catch(_:Exception) { runOnUiThread { renderSavedDevices() } }
+   }.start()
+  }
  }
  override fun onResume() { super.onResume(); if(!Environment.isExternalStorageManager()) status.text="برای تبادل فایل با Termux، دسترسی مدیریت همه فایل‌ها را از تنظیمات فعال کنید." }
  @Deprecated("Legacy picker callback")
