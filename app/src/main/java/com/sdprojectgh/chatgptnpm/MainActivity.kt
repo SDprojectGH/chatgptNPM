@@ -155,10 +155,10 @@ class MainActivity : Activity() {
    val connected=synchronized(adbClients) { adbClients.containsKey(key) }
    val connect=Button(this).apply { text=if(connected) "انتخاب" else "اتصال"; setOnClickListener {
     try {
-     val hostInput=findViewById<EditText>(R.id.adbHost) ?: throw IllegalStateException("فیلد IP پیدا نشد")
-     val portInput=findViewById<EditText>(R.id.adbConnectPort) ?: throw IllegalStateException("فیلد پورت پیدا نشد")
-     val nameInput=findViewById<EditText>(R.id.adbDeviceName) ?: throw IllegalStateException("فیلد نام دستگاه پیدا نشد")
-     val state=findViewById<TextView>(R.id.adbStatus) ?: throw IllegalStateException("بخش وضعیت ADB پیدا نشد")
+     val hostInput=this@MainActivity.findViewById<EditText>(R.id.adbHost) ?: throw IllegalStateException("فیلد IP پیدا نشد")
+     val portInput=this@MainActivity.findViewById<EditText>(R.id.adbConnectPort) ?: throw IllegalStateException("فیلد پورت پیدا نشد")
+     val nameInput=this@MainActivity.findViewById<EditText>(R.id.adbDeviceName) ?: throw IllegalStateException("فیلد نام دستگاه پیدا نشد")
+     val state=this@MainActivity.findViewById<TextView>(R.id.adbStatus) ?: throw IllegalStateException("بخش وضعیت ADB پیدا نشد")
      hostInput.setText(host)
      portInput.setText(port)
      nameInput.setText(name)
@@ -173,7 +173,7 @@ class MainActivity : Activity() {
      val client=synchronized(adbClients) { adbClients.remove(key) }
      try { client?.close() } catch(e:Throwable) { android.util.Log.w("NPM-ADB","Close client warning",e) }
      renderSavedDevices()
-     findViewById<TextView>(R.id.adbStatus)?.text="اتصال $name قطع شد."
+     this@MainActivity.findViewById<TextView>(R.id.adbStatus)?.text="اتصال $name قطع شد."
     } catch(e:Throwable) {
      android.util.Log.e("NPM-ADB","Disconnect failed",e)
      toast("قطع اتصال ناموفق بود: ${e.message ?: e.javaClass.simpleName}")
