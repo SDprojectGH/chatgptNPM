@@ -71,6 +71,12 @@ class MainActivity : Activity() {
   findViewById<Button>(R.id.tabAdb).setBackgroundResource(if(adb) R.drawable.bg_button_primary else R.drawable.bg_button_secondary)
  }
  private fun adbReady():Boolean {
+  if(!Environment.isExternalStorageManager()) {
+   try { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,Uri.parse("package:$packageName"))) }
+   catch(_:Exception) { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+   toast("برای دسترسی به APK انتخاب‌شده، مدیریت همه فایل‌ها را فعال کنید.")
+   return false
+  }
   if(packageManager.getLaunchIntentForPackage("com.termux")==null) { toast("برای اجرای ADB ابتدا Termux را نصب کنید."); return false }
   if(checkSelfPermission("com.termux.permission.RUN_COMMAND")!=PackageManager.PERMISSION_GRANTED) {
    toast("مجوز RUN_COMMAND برای Termux لازم است؛ راهنمای برنامه را ببینید."); return false
@@ -105,8 +111,8 @@ class MainActivity : Activity() {
   val script=File(shared,"adb-task.sh")
   val output=File(shared,"adb-output.txt")
   val exit=File(shared,"adb-exit.txt")
-  output.writeText("شروع عملیات ADB...\\n"); exit.delete()
-  script.writeText("#!/data/data/com.termux/files/usr/bin/bash\\nset -o pipefail\\nif ! command -v adb >/dev/null 2>&1; then pkg install android-tools -y || exit 90; fi\\n$command > '${output.absolutePath}' 2>&1\\necho $? > '${exit.absolutePath}'\\n")
+  script.writeText("#!/data/data/com.termux/files/usr/bin/bash\ntrap 'echo $? > '${exit.absolutePath}'' EXIT\nif ! command -v adb >/dev/null 2>&1; then pkg install android-tools -y || exit 90; fi\n$command > '${output.absolutePath}' 2>&1\n")
+  output.writeText("شروع عملیات ADB...\n"); exit.delete()
   val intent=Intent("com.termux.RUN_COMMAND").apply {
    setClassName("com.termux","com.termux.app.RunCommandService")
    putExtra("com.termux.RUN_COMMAND_PATH","/data/data/com.termux/files/usr/bin/bash")
