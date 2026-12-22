@@ -15,8 +15,8 @@ android {
         applicationId = "com.sdprojectgh.chatgptnpm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 9
+        versionName = "1.0.8"
     }
     signingConfigs {
         create("release") {
@@ -39,4 +39,5 @@ android {
 }
 dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("com.flyfishxu:kadb:2.1.5")
 }
