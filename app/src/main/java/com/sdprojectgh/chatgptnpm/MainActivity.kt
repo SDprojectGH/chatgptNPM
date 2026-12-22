@@ -111,7 +111,13 @@ class MainActivity : Activity() {
   val script=File(shared,"adb-task.sh")
   val output=File(shared,"adb-output.txt")
   val exit=File(shared,"adb-exit.txt")
-  script.writeText("#!/data/data/com.termux/files/usr/bin/bash\ntrap 'echo $? > '${exit.absolutePath}'' EXIT\nif ! command -v adb >/dev/null 2>&1; then pkg install android-tools -y || exit 90; fi\n$command > '${output.absolutePath}' 2>&1\n")
+  script.writeText("""#!/data/data/com.termux/files/usr/bin/bash
+if ! command -v adb >/dev/null 2>&1; then pkg install android-tools -y || { echo 90 > '${exit.absolutePath}'; exit 90; }; fi
+$command > '${output.absolutePath}' 2>&1
+result=$?
+echo "\$result" > '${exit.absolutePath}'
+exit "\$result"
+""")
   output.writeText("شروع عملیات ADB...\n"); exit.delete()
   val intent=Intent("com.termux.RUN_COMMAND").apply {
    setClassName("com.termux","com.termux.app.RunCommandService")
