@@ -14,6 +14,7 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -25,6 +26,8 @@ import java.util.zip.ZipInputStream
 class MainActivity : Activity() {
  private val zipPicker=10
  private val folderPicker=11
+ private val apkPicker=12
+ private var apkUri:Uri?=null
  private var zipUri:Uri?=null
  private var outputUri:Uri?=null
  private lateinit var status:TextView
@@ -40,18 +43,101 @@ class MainActivity : Activity() {
   findViewById<Button>(R.id.chooseZip).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip").addCategory(Intent.CATEGORY_OPENABLE),zipPicker) }
   findViewById<Button>(R.id.chooseOutput).setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),folderPicker) }
   findViewById<Button>(R.id.build).setOnClickListener { startBuild() }
+  findViewById<Button>(R.id.tabBuilder).setOnClickListener { showTab(false) }
+  findViewById<Button>(R.id.tabAdb).setOnClickListener { showTab(true) }
+  findViewById<Button>(R.id.chooseApk).setOnClickListener {
+   startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/vnd.android.package-archive").addCategory(Intent.CATEGORY_OPENABLE),apkPicker)
+  }
+  findViewById<Button>(R.id.adbPair).setOnClickListener { startAdbPair() }
+  findViewById<Button>(R.id.adbInstall).setOnClickListener { startAdbInstall() }
  }
  override fun onResume() { super.onResume(); if(!Environment.isExternalStorageManager()) status.text="برای تبادل فایل با Termux، دسترسی مدیریت همه فایل‌ها را از تنظیمات فعال کنید." }
  @Deprecated("Legacy picker callback")
  override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
   super.onActivityResult(requestCode,resultCode,data)
   if(resultCode!=RESULT_OK || data?.data==null) return
-  if(requestCode==zipPicker) { zipUri=data.data; findViewById<TextView>(R.id.zipName).text=zipUri.toString() }
+  if(requestCode==apkPicker) { apkUri=data.data; findViewById<TextView>(R.id.apkName).text=apkUri.toString() }
+  else if(requestCode==zipPicker) { zipUri=data.data; findViewById<TextView>(R.id.zipName).text=zipUri.toString() }
   else if(requestCode==folderPicker) {
    outputUri=data.data
    contentResolver.takePersistableUriPermission(outputUri!!,Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
    findViewById<TextView>(R.id.outputName).text="پوشه خروجی انتخاب شد"
   }
+ }
+ private fun showTab(adb:Boolean) {
+  findViewById<View>(R.id.builderPanel).visibility=if(adb) View.GONE else View.VISIBLE
+  findViewById<View>(R.id.adbPanel).visibility=if(adb) View.VISIBLE else View.GONE
+  findViewById<Button>(R.id.tabBuilder).setBackgroundResource(if(adb) R.drawable.bg_button_secondary else R.drawable.bg_button_primary)
+  findViewById<Button>(R.id.tabAdb).setBackgroundResource(if(adb) R.drawable.bg_button_primary else R.drawable.bg_button_secondary)
+ }
+ private fun adbReady():Boolean {
+  if(packageManager.getLaunchIntentForPackage("com.termux")==null) { toast("برای اجرای ADB ابتدا Termux را نصب کنید."); return false }
+  if(checkSelfPermission("com.termux.permission.RUN_COMMAND")!=PackageManager.PERMISSION_GRANTED) {
+   toast("مجوز RUN_COMMAND برای Termux لازم است؛ راهنمای برنامه را ببینید."); return false
+  }
+  return true
+ }
+ private fun startAdbPair() {
+  if(!adbReady()) return
+  val host=findViewById<EditText>(R.id.adbHost).text.toString().trim()
+  val port=findViewById<EditText>(R.id.adbPairPort).text.toString().trim()
+  val code=findViewById<EditText>(R.id.adbPairCode).text.toString().trim()
+  if(host.isBlank() || port.isBlank() || code.length<6) { toast("IP، پورت Pairing و کد شش‌رقمی را وارد کنید."); return }
+  runAdbTask("pair","adb pair ${shellQuote("$host:$port")} ${shellQuote(code)}")
+ }
+ private fun startAdbInstall() {
+  if(!adbReady()) return
+  val uri=apkUri
+  val host=findViewById<EditText>(R.id.adbHost).text.toString().trim()
+  val port=findViewById<EditText>(R.id.adbConnectPort).text.toString().trim()
+  if(uri==null || host.isBlank() || port.isBlank()) { toast("APK، IP و پورت اتصال را وارد کنید."); return }
+  try {
+   val shared=File("/storage/emulated/0/Download/NpmBuilder"); shared.mkdirs()
+   val apk=File(shared,"selected-install.apk")
+   contentResolver.openInputStream(uri)?.use { input -> apk.outputStream().use { input.copyTo(it) } } ?: throw Exception("خواندن APK ممکن نشد.")
+   val command="adb connect ${shellQuote("$host:$port")} && adb install -r ${shellQuote(apk.absolutePath)}"
+   runAdbTask("install",command)
+  } catch(e:Exception) { findViewById<TextView>(R.id.adbStatus).text="خطا: ${e.message}" }
+ }
+ private fun shellQuote(value:String)="'" + value.replace("'","'\\''") + "'"
+ private fun runAdbTask(label:String,command:String) {
+  val shared=File("/storage/emulated/0/Download/NpmBuilder"); shared.mkdirs()
+  val script=File(shared,"adb-task.sh")
+  val output=File(shared,"adb-output.txt")
+  val exit=File(shared,"adb-exit.txt")
+  output.writeText("شروع عملیات ADB...\\n"); exit.delete()
+  script.writeText("#!/data/data/com.termux/files/usr/bin/bash\\nset -o pipefail\\nif ! command -v adb >/dev/null 2>&1; then pkg install android-tools -y || exit 90; fi\\n$command > '${output.absolutePath}' 2>&1\\necho $? > '${exit.absolutePath}'\\n")
+  val intent=Intent("com.termux.RUN_COMMAND").apply {
+   setClassName("com.termux","com.termux.app.RunCommandService")
+   putExtra("com.termux.RUN_COMMAND_PATH","/data/data/com.termux/files/usr/bin/bash")
+   putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-lc","chmod 700 '${script.absolutePath}'; exec '${script.absolutePath}'"))
+   putExtra("com.termux.RUN_COMMAND_WORKDIR","/data/data/com.termux/files/home")
+   putExtra("com.termux.RUN_COMMAND_BACKGROUND",false)
+  }
+  findViewById<ProgressBar>(R.id.adbProgress).visibility=View.VISIBLE
+  findViewById<TextView>(R.id.adbStatus).text=if(label=="pair") "در حال جفت‌سازی با دستگاه مقصد..." else "در حال اتصال و نصب APK..."
+  try { startService(intent) } catch(e:Exception) {
+   findViewById<ProgressBar>(R.id.adbProgress).visibility=View.GONE
+   findViewById<TextView>(R.id.adbStatus).text="اجرای Termux ناموفق بود: ${e.message}"
+   return
+  }
+  val started=System.currentTimeMillis()
+  val poller=object:Runnable {
+   override fun run() {
+    findViewById<TextView>(R.id.adbLog).text=output.takeIf { it.exists() }?.readText()?.takeLast(12000) ?: "در انتظار خروجی..."
+    if(exit.exists()) {
+     val code=exit.readText().trim().toIntOrNull() ?: -1
+     findViewById<ProgressBar>(R.id.adbProgress).visibility=View.GONE
+     findViewById<TextView>(R.id.adbStatus).text=if(code==0) {
+      if(label=="pair") "جفت‌سازی انجام شد. اکنون پورت اتصال را وارد و «اتصال و نصب APK» را بزنید." else "فرمان نصب پایان یافت؛ نتیجه را در گزارش بررسی کنید."
+     } else "عملیات ناموفق بود (کد $code). گزارش را بررسی کنید."
+    } else if(System.currentTimeMillis()-started>180000L) {
+     findViewById<ProgressBar>(R.id.adbProgress).visibility=View.GONE
+     findViewById<TextView>(R.id.adbStatus).text="زمان اجرای عملیات تمام شد؛ گزارش را بررسی کنید."
+    } else handler.postDelayed(this,1200)
+   }
+  }
+  handler.postDelayed(poller,1200)
  }
  private fun startBuild() {
   val source=zipUri; val target=outputUri
