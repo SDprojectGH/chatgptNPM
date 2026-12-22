@@ -158,12 +158,10 @@ class MainActivity : Activity() {
      findViewById<EditText>(R.id.adbHost).setText(host)
      findViewById<EditText>(R.id.adbConnectPort).setText(port)
      findViewById<EditText>(R.id.adbDeviceName).setText(name)
-     val active=synchronized(adbClients) { adbClients.containsKey(key) }
-     findViewById<TextView>(R.id.adbStatus).text=if(active) "$name انتخاب شد؛ آماده نصب APK." else "اتصال $name قطع شده؛ در حال اتصال مجدد..."
-     if(!active) connectDirectDevice()
-    } catch(e:Throwable) {
-     findViewById<TextView>(R.id.adbStatus).text="خطا هنگام انتخاب دستگاه: ${e.message ?: e.javaClass.simpleName}"
-     android.util.Log.e("NPM-ADB","Device selection failed",e)
+     findViewById<TextView>(R.id.adbStatus).text="$name انتخاب شد. برای نصب APK، فایل را انتخاب و دکمه نصب را بزنید."
+    } catch(e:Exception) {
+     android.util.Log.e("NPM-ADB","Select saved device failed",e)
+     toast("انتخاب دستگاه ناموفق بود: ${e.message ?: e.javaClass.simpleName}")
     }
    } }
    val disconnect=Button(this).apply { text="قطع"; setOnClickListener {
