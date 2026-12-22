@@ -122,7 +122,7 @@ result=$?
   val intent=Intent("com.termux.RUN_COMMAND").apply {
    setClassName("com.termux","com.termux.app.RunCommandService")
    putExtra("com.termux.RUN_COMMAND_PATH","/data/data/com.termux/files/usr/bin/bash")
-   putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-lc","chmod 700 '${script.absolutePath}'; exec '${script.absolutePath}'"))
+   putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-lc","/data/data/com.termux/files/usr/bin/bash '${script.absolutePath}'"))
    putExtra("com.termux.RUN_COMMAND_WORKDIR","/data/data/com.termux/files/home")
    putExtra("com.termux.RUN_COMMAND_BACKGROUND",false)
   }
