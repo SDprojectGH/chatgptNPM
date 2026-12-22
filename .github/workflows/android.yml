@@ -18,21 +18,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build release APK
-        run: gradle --no-daemon assembleDebug
+      - name: Prepare stable signing key
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p app/keystore
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/keystore/release.jks
+      - name: Build APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && 'app/keystore/release.jks' || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            gradle --no-daemon assembleRelease
+            mkdir -p dist
+            cp app/build/outputs/apk/release/app-release.apk dist/NPM-Builder.apk
+          else
+            gradle --no-daemon assembleDebug
+            mkdir -p dist
+            cp app/build/outputs/apk/debug/app-debug.apk dist/NPM-Builder.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: chatgpt-npm-builder-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist/NPM-Builder.apk
           if-no-files-found: error
-      - name: Publish APK to GitHub Release
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Publish NPM Builder v1.0.6'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.6
-          name: NPM Builder v1.0.6
-          body: |
-            NPM Builder v1.0.6
-            - Fixed adaptive launcher icon scaling and safe-zone placement.
-            - Updated launcher icon artwork for a cleaner appearance.
-          files: app/build/outputs/apk/debug/app-debug.apk
