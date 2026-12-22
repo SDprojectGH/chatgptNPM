@@ -35,6 +35,9 @@ class MainActivity : Activity() {
  private var apkUri:Uri?=null
  private var zipUri:Uri?=null
  private var outputUri:Uri?=null
+ private val adbClients=mutableMapOf<String,Kadb>()
+ private val adbPrefs by lazy { getSharedPreferences("adb_devices",MODE_PRIVATE) }
+ private lateinit var savedDevices:LinearLayout
  private lateinit var status:TextView
  private lateinit var log:TextView
  private lateinit var progress:ProgressBar
@@ -55,7 +58,10 @@ class MainActivity : Activity() {
    startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/vnd.android.package-archive").addCategory(Intent.CATEGORY_OPENABLE),apkPicker)
   }
   findViewById<Button>(R.id.adbPair).setOnClickListener { startAdbPair() }
+  findViewById<Button>(R.id.adbConnect).setOnClickListener { connectDirectDevice() }
   findViewById<Button>(R.id.adbInstall).setOnClickListener { startAdbInstall() }
+  savedDevices=findViewById(R.id.savedAdbDevices)
+  renderSavedDevices()
  }
  override fun onResume() { super.onResume(); if(!Environment.isExternalStorageManager()) status.text="برای تبادل فایل با Termux، دسترسی مدیریت همه فایل‌ها را از تنظیمات فعال کنید." }
  @Deprecated("Legacy picker callback")
@@ -87,18 +93,78 @@ class MainActivity : Activity() {
   if(host.isBlank() || port.isBlank() || code.length<6) { toast("IP، پورت Pairing و کد شش‌رقمی را وارد کنید."); return }
   runNativeAdbTask("pair") { runBlocking { Kadb.pair(host,port.toInt(),code) }; "جفت‌سازی موفق بود. پورت اتصال را وارد کنید." }
  }
+ private fun deviceKey(host:String,port:String)="$host:$port"
+ private fun savedDeviceRows():Set<String> = adbPrefs.getStringSet("devices", emptySet())?.toSet() ?: emptySet()
+ private fun saveDevice(name:String,host:String,port:String) {
+  val rows=savedDeviceRows().toMutableSet()
+  rows.removeAll { it.split("|").let { p -> p.size>=3 && p[1]==host && p[2]==port } }
+  rows.add("$name|$host|$port")
+  adbPrefs.edit().putStringSet("devices",rows).apply()
+ }
+ private fun connectDirectDevice() {
+  val host=findViewById<EditText>(R.id.adbHost).text.toString().trim()
+  val port=findViewById<EditText>(R.id.adbConnectPort).text.toString().trim().ifBlank { "5555" }
+  val name=findViewById<EditText>(R.id.adbDeviceName).text.toString().trim().ifBlank { host }
+  if(host.isBlank() || port.toIntOrNull()==null) { toast("IP و پورت معتبر وارد کنید."); return }
+  val key=deviceKey(host,port)
+  runNativeAdbTask("connect") {
+   adbClients.remove(key)?.close()
+   val client=Kadb.create(host,port.toInt(),connectTimeout=12000,socketTimeout=20000)
+   try {
+    val probe=client.shell("echo NPM_ADB_CONNECTED")
+    if(probe.exitCode!=0) throw Exception(probe.output.ifBlank { "پاسخ معتبر از دستگاه دریافت نشد." })
+    synchronized(adbClients) { adbClients[key]=client }
+    saveDevice(name,host,port)
+    runOnUiThread { renderSavedDevices() }
+    "اتصال به $name برقرار شد و برای دفعات بعد ذخیره شد."
+   } catch(e:Exception) { client.close(); throw e }
+  }
+ }
+ private fun renderSavedDevices() {
+  if(!::savedDevices.isInitialized) return
+  savedDevices.removeAllViews()
+  val rows=savedDeviceRows().sorted()
+  if(rows.isEmpty()) {
+   savedDevices.addView(TextView(this).apply { text="هنوز دستگاهی ذخیره نشده است."; setTextColor(0xFF64748B.toInt()); textSize=13f; setPadding(8,12,8,12) })
+   return
+  }
+  rows.forEach { row ->
+   val p=row.split("|")
+   if(p.size<3) return@forEach
+   val name=p[0]; val host=p[1]; val port=p[2]; val key=deviceKey(host,port)
+   val line=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL; setPadding(8,8,8,8) }
+   val info=TextView(this).apply { text="$name\\n$host:$port"; textSize=13f; setTextColor(0xFF1E293B.toInt()); layoutParams=LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f) }
+   val connected=synchronized(adbClients) { adbClients.containsKey(key) }
+   val connect=Button(this).apply { text=if(connected) "متصل" else "اتصال"; isEnabled=!connected; setOnClickListener {
+    findViewById<EditText>(R.id.adbHost).setText(host); findViewById<EditText>(R.id.adbConnectPort).setText(port)
+    findViewById<EditText>(R.id.adbDeviceName).setText(name); connectDirectDevice()
+   } }
+   val disconnect=Button(this).apply { text="قطع"; setOnClickListener {
+    synchronized(adbClients) { adbClients.remove(key)?.close() }
+    renderSavedDevices()
+    findViewById<TextView>(R.id.adbStatus).text="اتصال $name قطع شد."
+   } }
+   line.addView(info); line.addView(connect); line.addView(disconnect)
+   savedDevices.addView(line)
+   savedDevices.addView(View(this).apply { setBackgroundColor(0xFFE2E8F0.toInt()); layoutParams=LinearLayout.LayoutParams(-1,1) })
+  }
+ }
  private fun startAdbInstall() {
   if(!adbReady()) return
   val uri=apkUri
   val host=findViewById<EditText>(R.id.adbHost).text.toString().trim()
   val port=findViewById<EditText>(R.id.adbConnectPort).text.toString().trim()
-  if(uri==null || host.isBlank() || port.isBlank()) { toast("APK، IP و پورت اتصال را وارد کنید."); return }
+  if(uri==null) { toast("ابتدا فایل APK را انتخاب کنید."); return }
+  if(host.isBlank() || port.isBlank()) { toast("ابتدا یک دستگاه را از فهرست انتخاب یا متصل کنید."); return }
   try {
    val apk=File(cacheDir,"selected-install.apk")
    contentResolver.openInputStream(uri)?.use { input -> apk.outputStream().use { input.copyTo(it) } } ?: throw Exception("خواندن APK ممکن نشد.")
    runNativeAdbTask("install") {
-    Kadb.create(host,port.toInt(),connectTimeout=15000,socketTimeout=120000).use { client -> client.install(apk,"-r") }
-    "نصب APK با موفقیت انجام شد."
+    val key=deviceKey(host,port)
+    val client=synchronized(adbClients) { adbClients[key] } ?: Kadb.create(host,port.toInt(),connectTimeout=15000,socketTimeout=120000).also { created -> synchronized(adbClients) { adbClients[key]=created } }
+    client.install(apk,"-r")
+    saveDevice(host,host,port)
+    "نصب APK با موفقیت روی $host انجام شد."
    }
   } catch(e:Exception) { findViewById<TextView>(R.id.adbStatus).text="خطا: ${e.message}" }
  }
@@ -108,7 +174,7 @@ class MainActivity : Activity() {
   val state=findViewById<TextView>(R.id.adbStatus)
   val output=findViewById<TextView>(R.id.adbLog)
   bar.visibility=View.VISIBLE
-  state.text=if(label=="pair") "در حال جفت‌سازی داخلی ADB..." else "در حال اتصال و نصب APK..."
+  state.text=when(label) { "pair" -> "در حال جفت‌سازی داخلی ADB..."; "connect" -> "در حال اتصال مستقیم ADB..."; else -> "در حال نصب APK..." }
   output.text="ارتباط مستقیم ADB؛ بدون Termux"
   Thread {
    try { val result=operation(); runOnUiThread { bar.visibility=View.GONE; state.text=result; output.append("\n$result") } }
