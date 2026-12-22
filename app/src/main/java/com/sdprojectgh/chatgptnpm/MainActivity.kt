@@ -124,7 +124,7 @@ result=$?
    putExtra("com.termux.RUN_COMMAND_PATH","/data/data/com.termux/files/usr/bin/bash")
    putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-lc","/data/data/com.termux/files/usr/bin/bash '${script.absolutePath}'"))
    putExtra("com.termux.RUN_COMMAND_WORKDIR","/data/data/com.termux/files/home")
-   putExtra("com.termux.RUN_COMMAND_BACKGROUND",false)
+   putExtra("com.termux.RUN_COMMAND_BACKGROUND",true)
   }
   findViewById<ProgressBar>(R.id.adbProgress).visibility=View.VISIBLE
   findViewById<TextView>(R.id.adbStatus).text=if(label=="pair") "در حال جفت‌سازی با دستگاه مقصد..." else "در حال اتصال و نصب APK..."
