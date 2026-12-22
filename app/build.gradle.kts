@@ -39,5 +39,5 @@ android {
 }
 dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
-    implementation("com.flyfishxu:kadb:2.1.5")
+    implementation("com.flyfishxu:kadb:2.1.2")
 }
