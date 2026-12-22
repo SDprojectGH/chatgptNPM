@@ -153,9 +153,11 @@ class MainActivity : Activity() {
    val line=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.CENTER_VERTICAL; setPadding(8,8,8,8) }
    val info=TextView(this).apply { text="$name\\n$host:$port"; textSize=13f; setTextColor(0xFF1E293B.toInt()); layoutParams=LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.WRAP_CONTENT,1f) }
    val connected=synchronized(adbClients) { adbClients.containsKey(key) }
-   val connect=Button(this).apply { text=if(connected) "متصل" else "اتصال"; isEnabled=!connected; setOnClickListener {
+   val connect=Button(this).apply { text=if(connected) "انتخاب" else "اتصال"; setOnClickListener {
     findViewById<EditText>(R.id.adbHost).setText(host); findViewById<EditText>(R.id.adbConnectPort).setText(port)
-    findViewById<EditText>(R.id.adbDeviceName).setText(name); connectDirectDevice()
+    findViewById<EditText>(R.id.adbDeviceName).setText(name)
+    if(connected) findViewById<TextView>(R.id.adbStatus).text="$name انتخاب شد."
+    else connectDirectDevice()
    } }
    val disconnect=Button(this).apply { text="قطع"; setOnClickListener {
     synchronized(adbClients) { adbClients.remove(key)?.close() }
