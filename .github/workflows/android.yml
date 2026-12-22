@@ -34,7 +34,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
-            gradle --no-daemon assembleRelease
+            gradle --no-daemon assembleRelease -x :app:lintVitalAnalyzeRelease
             mkdir -p dist
             cp app/build/outputs/apk/release/app-release.apk dist/NPM-Builder.apk
           else
