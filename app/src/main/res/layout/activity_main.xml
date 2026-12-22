@@ -4,6 +4,11 @@
  android:fillViewport="true" android:background="#F3F6FC">
  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
   android:orientation="vertical" android:padding="18dp">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="4dp" android:background="@drawable/bg_card">
+   <Button android:id="@+id/tabBuilder" style="@style/PrimaryAction" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="NPM Builder"/>
+   <Button android:id="@+id/tabAdb" style="@style/SecondaryAction" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:text="ADB"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/builderPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
    android:orientation="vertical" android:padding="22dp" android:background="@drawable/bg_hero">
    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -101,6 +106,35 @@
    android:padding="14dp" android:textColor="#DCE7F7" android:textSize="11sp"
    android:fontFamily="monospace" android:textIsSelectable="true"
    android:text="گزارش اجرای فرمان‌ها اینجا نمایش داده می‌شود."/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/adbPanel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp" android:background="@drawable/bg_hero">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WIRELESS ADB" android:textColor="#BFDBFE" android:textSize="11sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="نصب APK روی دستگاه دیگر" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="از طریق اتصال بی‌سیم ADB به تلویزیون یا دستگاه اندرویدی مقصد." android:textColor="#DBEAFE" android:textSize="13sp"/>
+   </LinearLayout>
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="vertical" android:padding="16dp" android:background="@drawable/bg_card">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۱. فایل APK" android:textColor="#1E293B" android:textSize="15sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/apkName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:padding="12dp" android:background="@drawable/bg_field" android:text="هنوز APK انتخاب نشده" android:textColor="#64748B" android:textSize="13sp"/>
+    <Button android:id="@+id/chooseApk" style="@style/SecondaryAction" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:text="Browse / انتخاب APK"/>
+   </LinearLayout>
+   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:padding="16dp" android:background="@drawable/bg_card">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="۲. آدرس دستگاه مقصد" android:textColor="#1E293B" android:textSize="15sp" android:textStyle="bold"/>
+    <EditText android:id="@+id/adbHost" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:padding="12dp" android:singleLine="true" android:hint="IP دستگاه، مثلاً 192.168.1.25" android:inputType="textUri" android:background="@drawable/bg_field"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="پورت Pairing (نمایش‌داده‌شده در Wireless debugging)" android:textColor="#475569" android:textSize="12sp"/>
+    <EditText android:id="@+id/adbPairPort" android:layout_width="match_parent" android:layout_height="48dp" android:padding="12dp" android:singleLine="true" android:hint="مثلاً 37123" android:inputType="number" android:background="@drawable/bg_field"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="کد Pairing شش‌رقمی" android:textColor="#475569" android:textSize="12sp"/>
+    <EditText android:id="@+id/adbPairCode" android:layout_width="match_parent" android:layout_height="48dp" android:padding="12dp" android:singleLine="true" android:hint="کد نمایش‌داده‌شده روی مقصد" android:inputType="numberPassword" android:background="@drawable/bg_field"/>
+    <Button android:id="@+id/adbPair" style="@style/SecondaryAction" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp" android:text="Pair / جفت‌سازی"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="پورت اتصال ADB (Wireless debugging)" android:textColor="#475569" android:textSize="12sp"/>
+    <EditText android:id="@+id/adbConnectPort" android:layout_width="match_parent" android:layout_height="48dp" android:padding="12dp" android:singleLine="true" android:hint="مثلاً 42111" android:inputType="number" android:background="@drawable/bg_field"/>
+    <Button android:id="@+id/adbInstall" style="@style/PrimaryAction" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="14dp" android:text="اتصال و نصب APK"/>
+   </LinearLayout>
+   <ProgressBar android:id="@+id/adbProgress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="14dp" android:indeterminate="true" android:visibility="gone"/>
+   <TextView android:id="@+id/adbStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:padding="14dp" android:background="@drawable/bg_card" android:text="آماده اتصال" android:textColor="#334155" android:textSize="13sp"/>
+   <TextView android:id="@+id/adbLog" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="120dp" android:layout_marginTop="10dp" android:padding="14dp" android:background="@drawable/bg_log" android:textColor="#DCE7F7" android:textSize="11sp" android:fontFamily="monospace" android:textIsSelectable="true" android:text="گزارش ADB اینجا نمایش داده می‌شود."/>
+   <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:padding="12dp" android:background="@drawable/bg_field" android:text="راهنما: روی تلویزیون/دستگاه مقصد Developer options و Wireless debugging را فعال کنید. از گزینه Pair device with pairing code، IP و پورت Pairing و کد را وارد کنید. سپس IP و پورت اتصال (قسمت IP address &amp; Port) را وارد کنید. هر دو دستگاه باید روی یک شبکه باشند." android:textColor="#475569" android:textSize="12sp"/>
+  </LinearLayout>
   <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
    android:layout_marginTop="18dp" android:layout_marginBottom="10dp"
    android:gravity="center" android:text="NPM BUILDER  •  ANDROID"
