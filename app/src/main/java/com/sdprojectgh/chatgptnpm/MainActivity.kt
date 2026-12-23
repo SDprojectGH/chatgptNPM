@@ -129,11 +129,15 @@ class MainActivity : Activity() {
   adbPrefs.edit().putStringSet("devices",rows).apply()
  }
  private fun connectDirectDevice() {
-  // Direct TCP ADB does not use the pairing port or pairing code.
-  // Accept either an IP/host plus a separate port, or IP:PORT in the host field.
-  val enteredHost=adbHostInput.text.toString().trim()
-  val enteredPort=adbConnectPortInput.text.toString().trim()
-  val normalizedHost=enteredHost.removePrefix("http://").removePrefix("https://").trim().trimEnd('/')
+  // Be tolerant of both field orders because some installed layouts show port first.
+  val first=adbHostInput.text.toString().trim().removePrefix("http://").removePrefix("https://").trim().trimEnd('/')
+  val second=adbConnectPortInput.text.toString().trim()
+  val firstAsPort=first.toIntOrNull()
+  val secondLooksLikeIp=second.matches(Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}"))
+  val swapped=firstAsPort!=null && firstAsPort in 1..65535 && secondLooksLikeIp
+  val enteredHost=if(swapped) second else first
+  val enteredPort=if(swapped) first else second
+  val normalizedHost=enteredHost
   val explicitPort=if(normalizedHost.count { it==':' }==1) normalizedHost.substringAfter(':').toIntOrNull() else null
   val host=if(explicitPort!=null) normalizedHost.substringBefore(':').trim() else normalizedHost
   val portNumber=when {
@@ -142,18 +146,19 @@ class MainActivity : Activity() {
    else -> enteredPort.toIntOrNull()
   }
   val name=adbDeviceNameInput.text.toString().trim().ifBlank { host }
-  val validHost=host.isNotBlank() && !host.contains(' ') && !host.contains('/') && !host.contains(':')
+  val validHost=host.matches(Regex("[A-Za-z0-9.-]+")) && host.any { it=='.' }
   if(!validHost) {
-   toast("آدرس IP دستگاه را درست وارد کنید؛ فقط IP، مثل 192.168.100.21")
+   toast("IP دستگاه را وارد کنید؛ مثلاً 192.168.100.19")
    adbHostInput.requestFocus()
    return
   }
   if(portNumber==null || portNumber !in 1..65535) {
-   toast("پورت اتصال معتبر نیست. برای تلویزیون معمولاً 5555 است؛ در صورت نمایش پورت دیگر، همان را وارد کنید.")
+   toast("پورت اتصال معتبر نیست. مقدار معمول تلویزیون 5555 است.")
    adbConnectPortInput.requestFocus()
    return
   }
   val port=portNumber.toString()
+  // Normalize visible fields to the canonical order: IP first, port second.
   adbHostInput.setText(host)
   adbConnectPortInput.setText(port)
   val key=deviceKey(host,port)
