@@ -129,33 +129,44 @@ class MainActivity : Activity() {
   adbPrefs.edit().putStringSet("devices",rows).apply()
  }
  private fun connectDirectDevice() {
-  val rawHost=findViewById<EditText>(R.id.adbHost).text.toString().trim()
-  val enteredPort=findViewById<EditText>(R.id.adbConnectPort).text.toString().trim()
-  val host: String
-  val port: String
-  if(rawHost.count { it == ':' } == 1 && rawHost.substringAfter(':').toIntOrNull()!=null) {
-   host=rawHost.substringBefore(':').trim()
-   port=enteredPort.ifBlank { rawHost.substringAfter(':').trim() }
-  } else {
-   host=rawHost
-   port=enteredPort.ifBlank { "5555" }
+  // Direct TCP ADB does not use the pairing port or pairing code.
+  // Accept either an IP/host plus a separate port, or IP:PORT in the host field.
+  val enteredHost=adbHostInput.text.toString().trim()
+  val enteredPort=adbConnectPortInput.text.toString().trim()
+  val normalizedHost=enteredHost.removePrefix("http://").removePrefix("https://").trim().trimEnd('/')
+  val explicitPort=if(normalizedHost.count { it==':' }==1) normalizedHost.substringAfter(':').toIntOrNull() else null
+  val host=if(explicitPort!=null) normalizedHost.substringBefore(':').trim() else normalizedHost
+  val portNumber=when {
+   explicitPort!=null -> explicitPort
+   enteredPort.isBlank() -> 5555
+   else -> enteredPort.toIntOrNull()
   }
-  val portNumber=port.toIntOrNull()
-  val name=findViewById<EditText>(R.id.adbDeviceName).text.toString().trim().ifBlank { host }
-  if(host.isBlank() || portNumber==null || portNumber !in 1..65535) { toast("IP دستگاه و پورت اتصال معتبر وارد کنید؛ پورت پیش‌فرض 5555 است."); return }
-  findViewById<EditText>(R.id.adbHost).setText(host)
-  findViewById<EditText>(R.id.adbConnectPort).setText(port)
+  val name=adbDeviceNameInput.text.toString().trim().ifBlank { host }
+  val validHost=host.isNotBlank() && !host.contains(' ') && !host.contains('/') && !host.contains(':')
+  if(!validHost) {
+   toast("آدرس IP دستگاه را درست وارد کنید؛ فقط IP، مثل 192.168.100.21")
+   adbHostInput.requestFocus()
+   return
+  }
+  if(portNumber==null || portNumber !in 1..65535) {
+   toast("پورت اتصال معتبر نیست. برای تلویزیون معمولاً 5555 است؛ در صورت نمایش پورت دیگر، همان را وارد کنید.")
+   adbConnectPortInput.requestFocus()
+   return
+  }
+  val port=portNumber.toString()
+  adbHostInput.setText(host)
+  adbConnectPortInput.setText(port)
   val key=deviceKey(host,port)
   runNativeAdbTask("connect") {
-   adbClients.remove(key)?.close()
-   val client=Kadb.create(host,port.toInt(),connectTimeout=12000,socketTimeout=20000)
+   synchronized(adbClients) { adbClients.remove(key)?.close() }
+   val client=Kadb.create(host,portNumber,connectTimeout=12000,socketTimeout=20000)
    try {
     val probe=client.shell("echo NPM_ADB_CONNECTED")
     if(probe.exitCode!=0) throw Exception(probe.output.ifBlank { "پاسخ معتبر از دستگاه دریافت نشد." })
     synchronized(adbClients) { adbClients[key]=client }
     saveDevice(name,host,port)
     runOnUiThread { renderSavedDevices() }
-    "اتصال به $name برقرار شد و برای دفعات بعد ذخیره شد."
+    "اتصال مستقیم به $name ($host:$port) برقرار شد و ذخیره شد؛ بدون Pair."
    } catch(e:Exception) { client.close(); throw e }
   }
  }
