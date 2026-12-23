@@ -61,6 +61,7 @@ class MainActivity : Activity() {
   findViewById<Button>(R.id.adbConnect).setOnClickListener { connectDirectDevice() }
   findViewById<Button>(R.id.adbInstall).setOnClickListener { startAdbInstall() }
   savedDevices=findViewById(R.id.savedAdbDevices)
+  findViewById<EditText>(R.id.adbConnectPort).setText("5555")
   renderSavedDevices()
   reconnectSavedDevices()
  }
@@ -120,10 +121,22 @@ class MainActivity : Activity() {
   adbPrefs.edit().putStringSet("devices",rows).apply()
  }
  private fun connectDirectDevice() {
-  val host=findViewById<EditText>(R.id.adbHost).text.toString().trim()
-  val port=findViewById<EditText>(R.id.adbConnectPort).text.toString().trim().ifBlank { "5555" }
+  val rawHost=findViewById<EditText>(R.id.adbHost).text.toString().trim()
+  val enteredPort=findViewById<EditText>(R.id.adbConnectPort).text.toString().trim()
+  val host: String
+  val port: String
+  if(rawHost.count { it == ':' } == 1 && rawHost.substringAfter(':').toIntOrNull()!=null) {
+   host=rawHost.substringBefore(':').trim()
+   port=enteredPort.ifBlank { rawHost.substringAfter(':').trim() }
+  } else {
+   host=rawHost
+   port=enteredPort.ifBlank { "5555" }
+  }
+  val portNumber=port.toIntOrNull()
   val name=findViewById<EditText>(R.id.adbDeviceName).text.toString().trim().ifBlank { host }
-  if(host.isBlank() || port.toIntOrNull()==null) { toast("IP و پورت معتبر وارد کنید."); return }
+  if(host.isBlank() || portNumber==null || portNumber !in 1..65535) { toast("IP دستگاه و پورت اتصال معتبر وارد کنید؛ پورت پیش‌فرض 5555 است."); return }
+  findViewById<EditText>(R.id.adbHost).setText(host)
+  findViewById<EditText>(R.id.adbConnectPort).setText(port)
   val key=deviceKey(host,port)
   runNativeAdbTask("connect") {
    adbClients.remove(key)?.close()
