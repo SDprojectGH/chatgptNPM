@@ -38,6 +38,10 @@ class MainActivity : Activity() {
  private val adbClients=mutableMapOf<String,Kadb>()
  private val adbPrefs by lazy { getSharedPreferences("adb_devices",MODE_PRIVATE) }
  private lateinit var savedDevices:LinearLayout
+ private lateinit var adbHostInput:EditText
+ private lateinit var adbConnectPortInput:EditText
+ private lateinit var adbDeviceNameInput:EditText
+ private lateinit var adbStatusView:TextView
  private lateinit var status:TextView
  private lateinit var log:TextView
  private lateinit var progress:ProgressBar
@@ -61,7 +65,11 @@ class MainActivity : Activity() {
   findViewById<Button>(R.id.adbConnect).setOnClickListener { connectDirectDevice() }
   findViewById<Button>(R.id.adbInstall).setOnClickListener { startAdbInstall() }
   savedDevices=findViewById(R.id.savedAdbDevices)
-  findViewById<EditText>(R.id.adbConnectPort).setText("5555")
+  adbHostInput=findViewById(R.id.adbHost)
+  adbConnectPortInput=findViewById(R.id.adbConnectPort)
+  adbDeviceNameInput=findViewById(R.id.adbDeviceName)
+  adbStatusView=findViewById(R.id.adbStatus)
+  adbConnectPortInput.setText("5555")
   renderSavedDevices()
   reconnectSavedDevices()
  }
@@ -168,14 +176,10 @@ class MainActivity : Activity() {
    val connected=synchronized(adbClients) { adbClients.containsKey(key) }
    val connect=Button(this).apply { text=if(connected) "انتخاب" else "اتصال"; setOnClickListener {
     try {
-     val hostInput=this@MainActivity.findViewById<EditText>(R.id.adbHost) ?: throw IllegalStateException("فیلد IP پیدا نشد")
-     val portInput=this@MainActivity.findViewById<EditText>(R.id.adbConnectPort) ?: throw IllegalStateException("فیلد پورت پیدا نشد")
-     val nameInput=this@MainActivity.findViewById<EditText>(R.id.adbDeviceName) ?: throw IllegalStateException("فیلد نام دستگاه پیدا نشد")
-     val state=this@MainActivity.findViewById<TextView>(R.id.adbStatus) ?: throw IllegalStateException("بخش وضعیت ADB پیدا نشد")
-     hostInput.setText(host)
-     portInput.setText(port)
-     nameInput.setText(name)
-     state.text="$name انتخاب شد. برای نصب APK، فایل را انتخاب و دکمه نصب را بزنید."
+     adbHostInput.setText(host)
+     adbConnectPortInput.setText(port)
+     adbDeviceNameInput.setText(name)
+     adbStatusView.text="$name انتخاب شد. برای نصب APK، فایل را انتخاب و دکمه نصب را بزنید."
     } catch(e:Throwable) {
      android.util.Log.e("NPM-ADB","Select saved device failed",e)
      toast("انتخاب دستگاه ناموفق بود: ${e.message ?: e.javaClass.simpleName}")
